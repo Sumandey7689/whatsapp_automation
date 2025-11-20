@@ -1,0 +1,40 @@
+version: "3"
+
+services:
+  selenium-hub:
+    image: selenium/hub:4.13.0
+    container_name: selenium-hub
+    ports:
+      - "4444:4444"
+
+  chrome:
+    image: selenium/node-chrome:4.13.0
+    container_name: chrome-node
+    user: root
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_OVERRIDE_MAX_SESSIONS=true
+      - SE_NODE_MAX_SESSIONS=1
+      - SE_SESSION_TIMEOUT=2592000
+      - SE_NODE_SESSION_TIMEOUT=2592000
+      - SE_VNC_PASSWORD=123456
+
+    ports:
+      - "7900:7900"
+    volumes:
+      - ./chrome_data:/home/seluser/waprofile
+
+  whatsapp-app:
+    build: .
+    container_name: whatsapp-sender
+    depends_on:
+      - selenium-hub
+      - chrome
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
